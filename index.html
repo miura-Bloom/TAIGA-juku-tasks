@@ -1,0 +1,320 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F2EC;
+    --card:#FFFFFF;
+    --ink:#2B2723;
+    --ink-soft:#7A736A;
+    --line:#E7E2D8;
+    --kokugo:#C8473F;   /* 国語 茜 */
+    --sansu:#2F6090;    /* 算数 藍 */
+    --rika:#3C8C6A;     /* 理科 常磐 */
+    --shakai:#C98A2B;   /* 社会 山吹 */
+    --gold:#B8923A;
+    --done-bg:#F2F6F1;
+    --shadow:0 1px 2px rgba(43,39,35,.04),0 6px 20px rgba(43,39,35,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:22px 16px 80px;}
+
+  /* ---- ヒーロー：今週の達成度 ---- */
+  .hero{
+    background:var(--card);
+    border-radius:22px;
+    padding:24px 22px 20px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .hero-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .hero-title{
+    font-family:"Zen Maru Gothic",sans-serif;
+    font-weight:700;font-size:1.12rem;letter-spacing:.02em;margin:0;
+  }
+  .hero-sub{font-size:.78rem;color:var(--ink-soft);margin:2px 0 0;}
+  .pct{
+    font-family:"Zen Kaku Gothic New",sans-serif;
+    font-weight:900;font-size:2.5rem;line-height:1;letter-spacing:-.01em;
+  }
+  .pct span{font-size:1.1rem;font-weight:700;margin-left:2px;}
+  .remain{font-size:.82rem;color:var(--ink-soft);margin-top:2px;}
+
+  /* 4色ゲージ＝署名要素 */
+  .gauges{display:flex;gap:10px;margin-top:18px;}
+  .gauge{flex:1;text-align:center;}
+  .gtrack{
+    height:64px;border-radius:12px;background:var(--bg);
+    position:relative;overflow:hidden;border:1px solid var(--line);
+  }
+  .gfill{
+    position:absolute;left:0;right:0;bottom:0;height:0%;
+    transition:height .5s cubic-bezier(.22,1,.36,1);
+    opacity:.92;
+  }
+  .gauge.kokugo .gfill{background:var(--kokugo);}
+  .gauge.sansu  .gfill{background:var(--sansu);}
+  .gauge.rika   .gfill{background:var(--rika);}
+  .gauge.shakai .gfill{background:var(--shakai);}
+  .gmark{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:"Zen Maru Gothic";font-weight:900;font-size:1.3rem;color:#fff;
+    opacity:0;transform:scale(.5);transition:.35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .gauge.complete .gmark{opacity:1;transform:scale(1);}
+  .glabel{font-family:"Zen Maru Gothic";font-weight:700;font-size:.82rem;margin-top:7px;}
+  .gcount{font-size:.68rem;color:var(--ink-soft);}
+
+  .celebrate{
+    margin-top:16px;padding:12px 14px;border-radius:14px;
+    background:linear-gradient(100deg,#FBF5E3,#F4EFE0);
+    border:1px solid #EAD9A8;color:var(--gold);
+    font-family:"Zen Maru Gothic";font-weight:700;font-size:.95rem;text-align:center;
+    display:none;
+  }
+  .celebrate.show{display:block;animation:pop .4s cubic-bezier(.34,1.56,.64,1);}
+
+  /* ---- 教科カード ---- */
+  .subject{
+    background:var(--card);border-radius:20px;box-shadow:var(--shadow);
+    margin-bottom:16px;overflow:hidden;
+  }
+  .shead{
+    display:flex;align-items:center;gap:12px;padding:16px 18px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .chip{
+    width:38px;height:38px;border-radius:11px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Zen Maru Gothic";font-weight:900;font-size:1.15rem;color:#fff;
+  }
+  .kokugo .chip{background:var(--kokugo);}
+  .sansu  .chip{background:var(--sansu);}
+  .rika   .chip{background:var(--rika);}
+  .shakai .chip{background:var(--shakai);}
+  .sname{font-family:"Zen Maru Gothic";font-weight:700;font-size:1.05rem;flex:1;}
+  .sprog{font-size:.85rem;color:var(--ink-soft);font-weight:500;white-space:nowrap;}
+  .sprog b{font-weight:900;color:var(--ink);font-size:1rem;}
+  .sbar{height:5px;background:var(--bg);}
+  .sbar i{display:block;height:100%;width:0%;transition:width .45s cubic-bezier(.22,1,.36,1);}
+  .kokugo .sbar i{background:var(--kokugo);}
+  .sansu  .sbar i{background:var(--sansu);}
+  .rika   .sbar i{background:var(--rika);}
+  .shakai .sbar i{background:var(--shakai);}
+
+  .group{padding:6px 18px 4px;}
+  .gtitle{
+    font-size:.72rem;font-weight:700;color:var(--ink-soft);
+    letter-spacing:.06em;margin:12px 0 4px;text-transform:none;
+  }
+  .task{
+    display:flex;align-items:center;gap:12px;
+    padding:9px 6px;border-radius:11px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;user-select:none;
+    transition:background .15s;
+  }
+  .task:active{background:var(--bg);}
+  .box{
+    width:24px;height:24px;border-radius:8px;flex:none;
+    border:2px solid var(--line);background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    transition:.18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .box svg{width:14px;height:14px;opacity:0;transform:scale(.4);transition:.18s;}
+  .task.done .box{border-color:transparent;}
+  .kokugo .task.done .box{background:var(--kokugo);}
+  .sansu  .task.done .box{background:var(--sansu);}
+  .rika   .task.done .box{background:var(--rika);}
+  .shakai .task.done .box{background:var(--shakai);}
+  .task.done .box svg{opacity:1;transform:scale(1);}
+  .tlabel{font-size:.95rem;transition:.2s;}
+  .task.done .tlabel{color:var(--ink-soft);text-decoration:line-through;text-decoration-thickness:2px;}
+
+  /* ---- フッター操作 ---- */
+  .actions{margin-top:24px;text-align:center;}
+  .reset{
+    font-family:"Zen Kaku Gothic New";font-weight:700;font-size:.9rem;
+    color:var(--ink-soft);background:transparent;border:1.5px solid var(--line);
+    padding:11px 22px;border-radius:999px;cursor:pointer;transition:.18s;
+  }
+  .reset:hover{border-color:var(--ink-soft);color:var(--ink);}
+  .reset:focus-visible{outline:3px solid #BBD0E6;outline-offset:2px;}
+  .note{font-size:.72rem;color:var(--ink-soft);margin-top:14px;line-height:1.7;}
+
+  .task:focus-visible,.gauge:focus-visible{outline:3px solid #BBD0E6;outline-offset:2px;border-radius:10px;}
+
+  @keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes tick{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+  .box.tick{animation:tick .3s ease;}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+</style>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1 class="hero-title">今週の塾タスク</h1>
+        <p class="hero-sub">タップしてチェック。ゲージが満ちていきます。</p>
+      </div>
+      <div style="text-align:right">
+        <div class="pct" id="pct">0<span>%</span></div>
+        <div class="remain" id="remain">のこり 0 こ</div>
+      </div>
+    </div>
+    <div class="gauges" id="gauges"></div>
+    <div class="celebrate" id="celebrate">🌸 ぜんぶ やりきった！すごい！</div>
+  </div>
+
+  <div id="subjects"></div>
+
+  <div class="actions">
+    <button class="reset" id="reset">新しい週をはじめる（チェックを全部消す）</button>
+    <p class="note">進捗はこの端末に自動で保存されます。<br>曜日ごとの割り振り版もつくれます ── 通塾日・週テストの曜日・1日の勉強時間を教えてください。</p>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  { key:"kokugo", name:"国語", chip:"国", groups:[
+    { t:"先週のふりかえり", items:["週テスト 復習"] },
+    { t:"テキスト", items:["テキスト 基本","テキスト 発展","テキスト プリント"] },
+    { t:"漢字とことば", items:["プリント","前半5つ 漢字","後半5つ 漢字","1〜40 1回目","間違えたところ","1〜40 2回目"] },
+    { t:"演習", items:["演習問題集"] },
+  ]},
+  { key:"sansu", name:"算数", chip:"算", groups:[
+    { t:"先週のふりかえり", items:["週テスト 復習"] },
+    { t:"テキスト", items:["類題・例題"] },
+    { t:"計算（毎日）", items:["計算 ①","計算 ②","計算 ③","計算 ④","計算 ⑤","計算 ⑥","計算 ⑦"] },
+    { t:"演習", items:["演習問題 基本","トレーニング","残り"] },
+    { t:"チャレンジ", items:["最難関 A","最難関 B"] },
+  ]},
+  { key:"shakai", name:"社会", chip:"社", groups:[
+    { t:"先週のふりかえり", items:["週テスト 復習"] },
+    { t:"テキスト", items:["要点チェック"] },
+    { t:"演習", items:["まとめてみよう","GP"] },
+    { t:"くりかえし（2回目）", items:["要点チェック 2回目","まとめてみよう 2回目","のこり 2回目"] },
+  ]},
+  { key:"rika", name:"理科", chip:"理", groups:[
+    { t:"先週のふりかえり", items:["週テスト 復習"] },
+    { t:"テキスト", items:["要点チェック"] },
+    { t:"演習", items:["まとめてみよう","基本","発展"] },
+    { t:"くりかえし（2回目）", items:["要点チェック 2回目","まとめてみよう 2回目","のこり 2回目"] },
+  ]},
+];
+
+const STORAGE_KEY = "bloom-juku-weekly-v1";
+const CHECK = `<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+let state = {};      // id -> true
+let total = 0;
+
+// ---- ID付与 ----
+DATA.forEach(s=>{
+  s.ids = [];
+  s.groups.forEach((g,gi)=> g.items = g.items.map((label,ii)=>{
+    const id = `${s.key}-${gi}-${ii}`;
+    s.ids.push(id); total++;
+    return {id,label};
+  }));
+});
+
+// ---- 描画 ----
+const gaugesEl = document.getElementById("gauges");
+DATA.forEach(s=>{
+  const g = document.createElement("div");
+  g.className = `gauge ${s.key}`;
+  g.innerHTML = `<div class="gtrack"><div class="gfill" data-fill="${s.key}"></div><div class="gmark">✓</div></div>
+                 <div class="glabel">${s.name}</div><div class="gcount" data-gcount="${s.key}">0/${s.ids.length}</div>`;
+  gaugesEl.appendChild(g);
+});
+
+const subjectsEl = document.getElementById("subjects");
+DATA.forEach(s=>{
+  const card = document.createElement("div");
+  card.className = `subject ${s.key}`;
+  let html = `<div class="shead">
+      <div class="chip">${s.chip}</div>
+      <div class="sname">${s.name}</div>
+      <div class="sprog"><b data-done="${s.key}">0</b>/${s.ids.length}</div>
+    </div>
+    <div class="sbar"><i data-bar="${s.key}"></i></div>`;
+  s.groups.forEach(grp=>{
+    html += `<div class="group"><div class="gtitle">${grp.t}</div>`;
+    grp.items.forEach(it=>{
+      html += `<div class="task" role="checkbox" aria-checked="false" tabindex="0" data-id="${it.id}">
+          <div class="box">${CHECK}</div><div class="tlabel">${it.label}</div></div>`;
+    });
+    html += `</div>`;
+  });
+  card.innerHTML = html;
+  subjectsEl.appendChild(card);
+});
+
+// ---- 保存・読み込み（ブラウザのlocalStorage）----
+function load(){
+  try{
+    const v = localStorage.getItem(STORAGE_KEY);
+    if(v) state = JSON.parse(v);
+  }catch(e){ state = {}; }
+  render(false);
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+// ---- トグル ----
+function toggle(el){
+  const id = el.dataset.id;
+  if(state[id]){ delete state[id]; } else { state[id] = true; }
+  const box = el.querySelector(".box");
+  box.classList.remove("tick"); void box.offsetWidth; box.classList.add("tick");
+  render(true);
+  save();
+}
+
+// ---- 反映 ----
+function render(animate){
+  let doneAll = 0;
+  document.querySelectorAll(".task").forEach(t=>{
+    const on = !!state[t.dataset.id];
+    t.classList.toggle("done", on);
+    t.setAttribute("aria-checked", on);
+  });
+  DATA.forEach(s=>{
+    const done = s.ids.filter(id=>state[id]).length;
+    doneAll += done;
+    const ratio = done/s.ids.length;
+    document.querySelector(`[data-bar="${s.key}"]`).style.width = (ratio*100)+"%";
+    document.querySelector(`[data-fill="${s.key}"]`).style.height = (ratio*100)+"%";
+    document.querySelector(`[data-done="${s.key}"]`).textContent = done;
+    document.querySelector(`[data-gcount="${s.key}"]`).textContent = `${done}/${s.ids.length}`;
+    document.querySelector(`.gauge.${s.key}`).classList.toggle("complete", done===s.ids.length);
+  });
+  const pct = Math.round(doneAll/total*100);
+  document.getElementById("pct").innerHTML = pct+'<span>%</span>';
+  document.getElementById("remain").textContent = doneAll===total ? "ぜんぶ完了！" : `のこり ${total-doneAll} こ`;
+  document.getElementById("celebrate").classList.toggle("show", doneAll===total && total>0);
+}
+
+// ---- イベント ----
+document.querySelectorAll(".task").forEach(t=>{
+  t.addEventListener("click",()=>toggle(t));
+  t.addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggle(t);} });
+});
+document.getElementById("reset").addEventListener("click", ()=>{
+  if(confirm("今週のチェックを全部消して、新しい週をはじめますか？")){
+    state = {}; render(true); save();
+  }
+});
+
+load();
+</script>
